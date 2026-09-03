@@ -1,0 +1,47 @@
+{
+  "name": "ask-my-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ask questions over a Markdown library with grounded, cited answers. Provider-agnostic RAG.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soumikseth/ask-my-library.git"
+  },
+  "keywords": [
+    "rag",
+    "retrieval",
+    "citations",
+    "bm25",
+    "llm",
+    "gemini",
+    "groq",
+    "openrouter",
+    "ollama"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "tsx scripts/eval.ts",
+    "check": "npm run typecheck && npm test && npm run eval"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "marked": "^15.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
