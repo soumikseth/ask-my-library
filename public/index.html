@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ask-my-library — grounded answers over my essays</title>
+  <meta name="description" content="Ask questions over a small library of engineering essays. Answers cite the exact passage they came from.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">
+        <span class="mark" aria-hidden="true">a/m</span>
+        <span class="brand-text">
+          <strong>ask-my-library</strong>
+          <small>grounded answers, with receipts</small>
+        </span>
+      </a>
+      <div class="top-right">
+        <span id="provider-pill" class="pill" hidden></span>
+        <a class="ghost-link" href="https://github.com/soumikseth/ask-my-library" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Retrieval-augmented answers</p>
+      <h1>Ask my library.</h1>
+      <p class="lede">
+        Five essays on webhooks, Java concurrency, queues, migrations and observability.
+        Ask a question; every claim comes back with the passage it was drawn from.
+      </p>
+    </section>
+
+    <section class="ask-card" aria-label="Ask a question">
+      <form id="ask-form">
+        <label class="sr-only" for="question">Your question</label>
+        <textarea id="question" name="question" rows="2" maxlength="800" required
+          placeholder="How do I make webhook delivery idempotent?"></textarea>
+        <div class="ask-row">
+          <p class="ask-hint"><kbd>⌘</kbd><kbd>↵</kbd> to ask · answers are limited to the library</p>
+          <button id="ask-button" class="btn primary" type="submit">Ask</button>
+        </div>
+      </form>
+      <div class="examples" id="examples" aria-label="Example questions">
+        <button type="button" class="chip">How do I make webhook delivery idempotent?</button>
+        <button type="button" class="chip">When do virtual threads not help?</button>
+        <button type="button" class="chip">What breaks during a big-bang rewrite?</button>
+        <button type="button" class="chip">Which metrics should page a human?</button>
+      </div>
+    </section>
+
+    <section id="result" class="result" hidden aria-label="Answer">
+      <div class="result-head">
+        <span class="eyebrow">Answer</span>
+        <div class="result-meta" id="result-meta"></div>
+      </div>
+
+      <div id="answer" class="answer" aria-live="polite"></div>
+
+      <div id="warnings" class="warnings" hidden></div>
+
+      <div class="result-actions">
+        <button id="copy-answer" class="btn small" type="button">Copy answer</button>
+        <button id="ask-again" class="btn small" type="button">Ask another</button>
+      </div>
+
+      <div class="sources-block">
+        <div class="sources-head">
+          <h2>Sources</h2>
+          <span id="sources-count" class="muted-mono"></span>
+        </div>
+        <div id="sources" class="sources"></div>
+      </div>
+    </section>
+
+    <section id="error" class="error-card" hidden role="alert">
+      <strong>That did not work.</strong>
+      <p id="error-message"></p>
+      <p class="error-hint">If this is a fresh deploy, set <code>GEMINI_API_KEY</code> (or a Groq/OpenRouter/OpenAI key) and restart. The offline demo needs no key.</p>
+    </section>
+
+    <section class="library" aria-label="Library">
+      <div class="section-head">
+        <h2>The library</h2>
+        <span id="library-meta" class="muted-mono"></span>
+      </div>
+      <div id="library" class="library-grid"></div>
+    </section>
+
+    <footer class="foot">
+      <span>BM25 retrieval · passage-level citations · provider-agnostic</span>
+      <span id="footer-provider"></span>
+    </footer>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
