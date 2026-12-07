@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Typecheck, tests and eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Retrieval and grounding eval
+        run: npm run eval
+
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Docker end-to-end
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t ask-my-library .
+
+      - name: Run the offline provider
+        run: |
+          docker run -d --name ask-my-library -p 8080:8080 \
+            -e RATE_LIMIT_PER_MINUTE=100 ask-my-library
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/health >/dev/null && exit 0
+            sleep 1
+          done
+          echo "container did not become healthy"
+          docker logs ask-my-library
+          exit 1
+
+      - name: Ask a grounded question
+        run: |
+          set -euo pipefail
+          curl -sf -X POST localhost:8080/api/ask \
+            -H 'Content-Type: application/json' \
+            -d '{"question":"How do I make webhook delivery idempotent?"}' \
+            > answer.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("answer.json"))
+          assert data["grounded"] is True, data
+          assert data["citations"], data
+          assert "[1]" in data["answer"], data["answer"]
+          used = [c["n"] for c in data["citations"] if c["used"]]
+          assert used, data["citations"]
+          print("grounded answer with citations:", used)
+          PY
+
+      - name: Container logs
+        if: always()
+        run: docker logs ask-my-library || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f ask-my-library || true
